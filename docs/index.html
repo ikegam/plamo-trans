@@ -142,6 +142,14 @@ h2{margin:10px 0 0;font-size:clamp(28px,4.4vw,46px);line-height:1.2;font-weight:
 .kcol p{margin:0;font-size:15px;line-height:1.9;color:var(--mute)}
 .kcol.trs p{color:var(--text)}
 .note a{color:var(--mute)}
+.kscore{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding:18px 24px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.kscore b{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-right:12px;vertical-align:-4px}
+.kscore span{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.legend mark{display:inline-block;width:22px;margin-right:6px}
+mark{color:inherit;border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.d-off{background:rgba(34,211,238,.18);box-shadow:inset 0 -2px 0 rgba(34,211,238,.7)}
+mark.d-trs{background:rgba(244,114,182,.2);box-shadow:inset 0 -2px 0 rgba(244,114,182,.75)}
 br.sp{display:none}
 @media (max-width:900px){.kp.show{display:block}.kcol{border-right:0;border-bottom:1px solid var(--line)}br.sp{display:inline}}
 
@@ -312,35 +320,22 @@ footer a{color:var(--mute)}
   <div class="wrap">
     <div class="reveal">
       <div class="eyebrow">Case study</div>
-      <h2>日本国憲法の前文を、<br class="sp">いちばん小さいモデルで。</h2>
-      <p class="sub">日本国憲法には日本語の原文と、政府が出した英文があります。原文を trs にそのまま渡して、公式の英文とどこまで近づくかを見てみました。使ったのは 0.6 GB の 0.8B モデルです。</p>
+      <h2>日本国憲法の前文を、<br class="sp">公式の英文と比べる。</h2>
+      <p class="sub">日本国憲法には日本語の原文と、政府が出した英文があります。原文を trs にそのまま渡して、公式の英文とどこまで重なるかを見てみました。前文4段落のうち、いちばんよく一致した第2段です。</p>
     </div>
     <div class="kenpo reveal">
-      <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" data-k="0">第1段</button><button class="tab" role="tab" aria-selected="false" data-k="1">第2段</button><button class="tab" role="tab" aria-selected="false" data-k="2">第3段</button><button class="tab" role="tab" aria-selected="false" data-k="3">第4段</button></div>
-      <div class="kp show" id="k-0">
-        <div class="kcol"><div class="khead">原文（日本語）</div><p lang="ja">日本国民は、正当に選挙された国会における代表者を通じて行動し、われらとわれらの子孫のために、諸国民との協和による成果と、わが国全土にわたつて自由のもたらす恵沢を確保し、政府の行為によつて再び戦争の惨禍が起ることのないやうにすることを決意し、ここに主権が国民に存することを宣言し、この憲法を確定する。そもそも国政は、国民の厳粛な信託によるものであつて、その権威は国民に由来し、その権力は国民の代表者がこれを行使し、その福利は国民がこれを享受する。これは人類普遍の原理であり、この憲法は、かかる原理に基くものである。われらは、これに反する一切の憲法、法令及び詔勅を排除する。</p></div>
-        <div class="kcol"><div class="khead">公式の英文</div><p lang="en">We, the Japanese people, acting through our duly elected representatives in the National Diet, determined that we shall secure for ourselves and our posterity the fruits of peaceful cooperation with all nations and the blessings of liberty throughout this land, and resolved that never again shall we be visited with the horrors of war through the action of government, do proclaim that sovereign power resides with the people and do firmly establish this Constitution. Government is a sacred trust of the people, the authority for which is derived from the people, the powers of which are exercised by the representatives of the people, and the benefits of which are enjoyed by the people. This is a universal principle of mankind upon which this Constitution is founded. We reject and revoke all constitutions, laws, ordinances, and rescripts in conflict herewith.</p></div>
-        <div class="kcol trs"><div class="khead"><span class="gt">trs -ff</span>（0.8B）の英訳</div><p lang="en">The Japanese people, acting through their duly elected representatives in the Diet, resolve, for ourselves and our descendants, to secure the fruits of harmony with the peoples and the blessings of liberty throughout our entire country, and to ensure that the calamities of war shall not again arise through the actions of the government; we hereby declare that sovereignty resides with the people and establish this Constitution. Fundamentally, state affairs are the strict trust of the people; their authority derives from the people, their power is exercised by the representatives of the people, and their welfare is enjoyed by the people. This is a universal principle of mankind, and this Constitution is based upon such a principle. We reject all constitutions, laws, regulations, and Imperial Decrees that contravene it.</p></div>
-      </div>
-<div class="kp" id="k-1">
+      <div class="kscore"><div><b class="gt">62%</b><span>単語の一致率（第2段）</span></div>
+        <div class="legend"><span><mark class="d-off">　</mark>公式の英文にだけある語</span><span><mark class="d-trs">　</mark>trs の訳にだけある語</span></div></div>
+      <div class="kp show">
         <div class="kcol"><div class="khead">原文（日本語）</div><p lang="ja">日本国民は、恒久の平和を念願し、人間相互の関係を支配する崇高な理想を深く自覚するのであつて、平和を愛する諸国民の公正と信義に信頼して、われらの安全と生存を保持しようと決意した。われらは、平和を維持し、専制と隷従、圧迫と偏狭を地上から永遠に除去しようと努めてゐる国際社会において、名誉ある地位を占めたいと思ふ。われらは、全世界の国民が、ひとしく恐怖と欠乏から免かれ、平和のうちに生存する権利を有することを確認する。</p></div>
-        <div class="kcol"><div class="khead">公式の英文</div><p lang="en">We, the Japanese people, desire peace for all time and are deeply conscious of the high ideals controlling human relationship, and we have determined to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples of the world. We desire to occupy an honored place in an international society striving for the preservation of peace, and the banishment of tyranny and slavery, oppression and intolerance for all time from the earth. We recognize that all peoples of the world have the right to live in peace, free from fear and want.</p></div>
-        <div class="kcol trs"><div class="khead"><span class="gt">trs -ff</span>（0.8B）の英訳</div><p lang="en">The Japanese people, desiring lasting peace and deeply conscious of the noble ideals that govern relations among human beings, have resolved to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples. We seek to occupy a position of honor in the international community, where we strive to maintain peace and to forever rid the earth of tyranny and servitude, oppression and bigotry. We affirm that all peoples of the world have the right, equally, to exist in a state of peace, free from fear and deprivation.</p></div>
-      </div>
-<div class="kp" id="k-2">
-        <div class="kcol"><div class="khead">原文（日本語）</div><p lang="ja">われらは、いづれの国家も、自国のことのみに専念して他国を無視してはならないのであつて、政治道徳の法則は、普遍的なものであり、この法則に従ふことは、自国の主権を維持し、他国と対等関係に立たうとする各国の責務であると信ずる。</p></div>
-        <div class="kcol"><div class="khead">公式の英文</div><p lang="en">We believe that no nation is responsible to itself alone, but that laws of political morality are universal; and that obedience to such laws is incumbent upon all nations who would sustain their own sovereignty and justify their sovereign relationship with other nations.</p></div>
-        <div class="kcol trs"><div class="khead"><span class="gt">trs -ff</span>（0.8B）の英訳</div><p lang="en">We believe that no nation should devote itself solely to its own affairs while ignoring others, and that the law of political morality is universal, and that to abide by this law is the duty of each nation to maintain its own sovereignty and to stand on equal footing with other nations.</p></div>
-      </div>
-<div class="kp" id="k-3">
-        <div class="kcol"><div class="khead">原文（日本語）</div><p lang="ja">日本国民は、国家の名誉にかけ、全力をあげてこの崇高な理想と目的を達成することを誓ふ。</p></div>
-        <div class="kcol"><div class="khead">公式の英文</div><p lang="en">We, the Japanese people, pledge our national honor to accomplish these high ideals and purposes with all our resources.</p></div>
-        <div class="kcol trs"><div class="khead"><span class="gt">trs -ff</span>（0.8B）の英訳</div><p lang="en">The Japanese people pledge, to the honor of the nation, to devote their utmost efforts to achieving this noble ideal and purpose.</p></div>
+        <div class="kcol"><div class="khead">公式の英文</div><p lang="en"><mark class="d-off">We,</mark> the Japanese people, <mark class="d-off">desire</mark> peace <mark class="d-off">for all time</mark> and <mark class="d-off">are</mark> deeply conscious of the <mark class="d-off">high</mark> ideals <mark class="d-off">controlling</mark> human <mark class="d-off">relationship, and we</mark> have <mark class="d-off">determined</mark> to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples <mark class="d-off">of the world.</mark> We <mark class="d-off">desire</mark> to occupy <mark class="d-off">an honored place</mark> in <mark class="d-off">an</mark> international <mark class="d-off">society striving for the preservation of</mark> peace, and the <mark class="d-off">banishment</mark> of tyranny and <mark class="d-off">slavery,</mark> oppression and <mark class="d-off">intolerance for all time from the earth.</mark> We <mark class="d-off">recognize</mark> that all peoples of the world have the right to <mark class="d-off">live</mark> in peace, free from fear and <mark class="d-off">want.</mark></p></div>
+        <div class="kcol trs"><div class="khead"><span class="gt">trs -ff -t en</span>（0.8B）の英訳</div><p lang="en">The Japanese people, <mark class="d-trs">desiring lasting</mark> peace and deeply conscious of the <mark class="d-trs">noble</mark> ideals <mark class="d-trs">that govern relations among</mark> human <mark class="d-trs">beings,</mark> have <mark class="d-trs">resolved</mark> to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples. We <mark class="d-trs">seek</mark> to occupy <mark class="d-trs">a position of honor</mark> in <mark class="d-trs">the</mark> international <mark class="d-trs">community, where we strive to maintain</mark> peace and <mark class="d-trs">to forever rid</mark> the <mark class="d-trs">earth</mark> of tyranny and <mark class="d-trs">servitude,</mark> oppression and <mark class="d-trs">bigotry.</mark> We <mark class="d-trs">affirm</mark> that all peoples of the world have the right, <mark class="d-trs">equally,</mark> to <mark class="d-trs">exist</mark> in <mark class="d-trs">a state of</mark> peace, free from fear and <mark class="d-trs">deprivation.</mark></p></div>
       </div>
     </div>
-    <p class="note">原文と英文は国立国会図書館「<a href="https://www.ndl.go.jp/constitution/etc/j01.html">日本国憲法</a>」「<a href="https://www.ndl.go.jp/constitution/e/etc/c01.html">The Constitution of Japan</a>」（英文は印刷局の英語版にもとづく）から。trs の英訳は段落ごとに <code>trs -ff -t en</code> で訳した出力を、手を加えずに載せています。</p>
+    <p class="note">原文と英文は国立国会図書館「<a href="https://www.ndl.go.jp/constitution/etc/j01.html">日本国憲法</a>」「<a href="https://www.ndl.go.jp/constitution/e/etc/c01.html">The Constitution of Japan</a>」（英文は印刷局の英語版にもとづく）から。trs の英訳は段落ごとに <code>trs -ff -t en</code> で訳した出力を、手を加えずに載せています。一致率は、大文字小文字と句読点を無視して単語の並びを比べ、両方に共通する語の割合（2×一致語数÷両方の語数の合計）を出したものです。前文の他の段落は 第1段 59% / 第3段 44% / 第4段 34%。</p>
   </div>
 </section>
+
 
 <section id="speed">
   <div class="wrap">
@@ -491,10 +486,6 @@ install target/release/trs ~/.local/bin/</pre></div>
   document.querySelectorAll('.install .tab').forEach(t => t.addEventListener('click', () => {
     document.querySelectorAll('.install .tab').forEach(x => x.setAttribute('aria-selected', x === t));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('show', p.id === 'p-' + t.dataset.p));
-  }));
-  document.querySelectorAll('.kenpo .tab').forEach(t => t.addEventListener('click', () => {
-    document.querySelectorAll('.kenpo .tab').forEach(x => x.setAttribute('aria-selected', x === t));
-    document.querySelectorAll('.kp').forEach(p => p.classList.toggle('show', p.id === 'k-' + t.dataset.k));
   }));
   document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
     const text = [...b.nextElementSibling.childNodes].filter(n => !(n.classList && n.classList.contains('cm'))).map(n => n.textContent).join('').replace(/[ \t]+$/gm, '');
