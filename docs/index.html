@@ -175,6 +175,14 @@ br.sp{display:none}
 del.d-off{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(34,211,238,.9);text-decoration-thickness:2px}
 ins.d-trs{text-decoration:none;color:inherit;border-radius:4px;padding:1px 3px;background:rgba(244,114,182,.2);box-shadow:inset 0 -2px 0 rgba(244,114,182,.75);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .legend del{margin-right:6px}
+.legend .eqv{margin-right:6px}
+.eqv{border-radius:4px;padding:1px 3px;background:rgba(52,211,153,.13);box-shadow:inset 0 -2px 0 rgba(52,211,153,.6);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.eqv s{color:var(--dim);text-decoration:none;font-size:.88em}
+.eqv s.gone{text-decoration:line-through;text-decoration-color:rgba(52,211,153,.8)}
+.eqv i{font-style:normal;color:var(--green);margin:0 3px;font-weight:700}
+.g-score span em{font-style:normal;color:var(--dim);font-size:11.5px}
+.g-score span{line-height:1.35}
+
 @media (max-width:900px){
   .g-row,.g-row.cross{grid-template-columns:1fr;gap:0}
   .g-row.cross{gap:12px}
@@ -344,42 +352,146 @@ footer a{color:var(--mute)}
   </div>
 </section>
 
+== x_en
+   0  [We,] -> []
+   1  [desire peace for all time and are] -> [desiring lasting peace and]
+   2  [high ideals controlling human relationship, and we have determined] -> [noble ideals that govern relations among human beings, have resolved]
+   3  [of the world. We desire] -> [We seek]
+   4  [an honored place in an international society striving for the preservation of] -> [a position of honor in the international community, where we strive to maintain]
+   5  [the banishment] -> [to forever rid the earth]
+   6  [slavery,] -> [servitude,]
+   7  [intolerance for all time from the earth. We recognize] -> [bigotry. We affirm]
+   8  [to live in] -> [equally, to exist in a state of]
+   9  [want.] -> [deprivation.]
+== x_ja
+   0  [] -> [我々]
+   1  [恒久] -> [万世]
+   2  [念願] -> [希求]
+   3  [相互の] -> []
+   4  [崇高] -> [高尚]
+   5  [するのであつて] -> [し]
+   6  [われら] -> [我々]
+   7  [しようと] -> [することを]
+   8  [われら] -> [我々]
+   9  [を維持し、] -> [の維持と]
+  10  [除去] -> [追放]
+  11  [てゐ] -> []
+  12  [たいと思ふ。われら] -> [ることを希求する。我々]
+  13  [ひとしく] -> []
+  14  [か] -> []
+  15  [確認す] -> [認め]
+== rt_ja
+   0  [恒久の] -> [永続する]
+   1  [念願] -> [希求]
+   2  [するのであつて] -> [し]
+   3  [しようと] -> [することを]
+   4  [平和を維持し、専制と隷従、圧迫と偏狭を地上から永遠に除去しようと努めてゐる] -> []
+   5  [、] -> []
+   6  [たいと思ふ] -> [ることを求め、平和を維持し、地球から専制と隷属、抑圧と偏見を永遠に取り除くよう努める]
+   7  [全世界] -> [世界のすべて]
+   8  [ひとしく] -> []
+   9  [免か] -> [解放さ]
+  10  [生] -> [共]
+  11  [] -> [平等に]
+  12  [確認] -> [肯定]
+== rt_en
+   0  [desire] -> [desiring]
+   1  [time and are] -> [generations,]
+   2  [high ideals controlling human relationship, and we have determined to preserve our security and existence,] -> [noble ideals that govern human relations, and]
+   3  [of the world. We desire] -> [we have resolved to preserve our security and existence. We seek]
+   4  [an honored place in an international society striving for the preservation of peace, and the banishment of tyranny and slavery, oppression and intolerance for all time] -> [a position of honor in the international community, which strives to forever expel]
+   5  [] -> [the maintenance of peace, tyranny and servitude, oppression and bigotry.]
+   6  [all] -> [the]
+   7  [in peace,] -> []
+   8  [] -> [and to exist in peace.]
+== x_en
+   0  [We,] -> []
+   1  [desire peace for all time and are] -> [desiring lasting peace and]
+   2  [high ideals controlling human relationship, and we have determined] -> [noble ideals that govern relations among human beings, have resolved]
+   3  [of the world. We desire] -> [We seek]
+   4  [an honored place in an international society striving for the preservation of] -> [a position of honor in the international community, where we strive to maintain]
+   5  [the banishment] -> [to forever rid the earth]
+   6  [slavery,] -> [servitude,]
+   7  [intolerance for all time from the earth. We recognize] -> [bigotry. We affirm]
+   8  [to live in] -> [equally, to exist in a state of]
+   9  [want.] -> [deprivation.]
+== x_ja
+   0  [] -> [我々]
+   1  [恒久] -> [万世]
+   2  [念願] -> [希求]
+   3  [相互の] -> []
+   4  [崇高] -> [高尚]
+   5  [するのであつて] -> [し]
+   6  [われら] -> [我々]
+   7  [しようと] -> [することを]
+   8  [われら] -> [我々]
+   9  [を維持し、] -> [の維持と]
+  10  [除去] -> [追放]
+  11  [てゐ] -> []
+  12  [たいと思ふ。われら] -> [ることを希求する。我々]
+  13  [ひとしく] -> []
+  14  [か] -> []
+  15  [確認す] -> [認め]
+== rt_ja
+   0  [恒久の] -> [永続する]
+   1  [念願] -> [希求]
+   2  [するのであつて] -> [し]
+   3  [しようと] -> [することを]
+   4  [平和を維持し、専制と隷従、圧迫と偏狭を地上から永遠に除去しようと努めてゐる] -> []
+   5  [、] -> []
+   6  [たいと思ふ] -> [ることを求め、平和を維持し、地球から専制と隷属、抑圧と偏見を永遠に取り除くよう努める]
+   7  [全世界] -> [世界のすべて]
+   8  [ひとしく] -> []
+   9  [免か] -> [解放さ]
+  10  [生] -> [共]
+  11  [] -> [平等に]
+  12  [確認] -> [肯定]
+== rt_en
+   0  [desire] -> [desiring]
+   1  [time and are] -> [generations,]
+   2  [high ideals controlling human relationship, and we have determined to preserve our security and existence,] -> [noble ideals that govern human relations, and]
+   3  [of the world. We desire] -> [we have resolved to preserve our security and existence. We seek]
+   4  [an honored place in an international society striving for the preservation of peace, and the banishment of tyranny and slavery, oppression and intolerance for all time] -> [a position of honor in the international community, which strives to forever expel]
+   5  [] -> [the maintenance of peace, tyranny and servitude, oppression and bigotry.]
+   6  [all] -> [the]
+   7  [in peace,] -> []
+   8  [] -> [and to exist in peace.]
 <section id="kenpo">
   <div class="wrap">
     <div class="reveal">
       <div class="eyebrow">Case study</div>
       <h2>日本国憲法の前文で、<br class="sp">行って戻って確かめる。</h2>
-      <p class="sub">日本国憲法には、日本語の原文と政府が出した英文の、2つの公式な文があります。前文の第2段を、和文からは英語へ、英文からは日本語へ trs で訳し、さらにもう一度訳して元の言語に戻しました。最後の段で、trs の訳を公式の文と突き合わせます。</p>
+      <p class="sub">日本国憲法には、日本語の原文と政府が出した英文の、2つの公式な文があります。前文の第2段を、和文からは英語へ、英文からは日本語へ trs で訳し、さらにもう一度訳して元の言語に戻しました。最後の段で、trs の訳を公式の文と突き合わせます。言い方が違うだけで意味が同じところは「＝」として、意味の違いと分けました。</p>
     </div>
     <div class="grid3 reveal">
       <div class="g-row">
         <div class="g-label">和文から</div>
         <div class="g-cell official"><div class="khead">公式の和文</div><p lang="ja">日本国民は、恒久の平和を念願し、人間相互の関係を支配する崇高な理想を深く自覚するのであつて、平和を愛する諸国民の公正と信義に信頼して、われらの安全と生存を保持しようと決意した。われらは、平和を維持し、専制と隷従、圧迫と偏狭を地上から永遠に除去しようと努めてゐる国際社会において、名誉ある地位を占めたいと思ふ。われらは、全世界の国民が、ひとしく恐怖と欠乏から免かれ、平和のうちに生存する権利を有することを確認する。</p></div><div class="g-arrow" aria-hidden="true">→</div>
         <div class="g-cell trs"><div class="khead">trs → 英語</div><p lang="en">The Japanese people, desiring lasting peace and deeply conscious of the noble ideals that govern relations among human beings, have resolved to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples. We seek to occupy a position of honor in the international community, where we strive to maintain peace and to forever rid the earth of tyranny and servitude, oppression and bigotry. We affirm that all peoples of the world have the right, equally, to exist in a state of peace, free from fear and deprivation.</p></div><div class="g-arrow" aria-hidden="true">→</div>
-        <div class="g-cell trs"><div class="khead">trs → 日本語に戻す</div><div class="g-score"><b class="gt">67%</b><span>公式の和文との一致率</span></div><p lang="ja">日本国民は、<mark class="d-trs">永続する</mark>平和を<mark class="d-trs">希求</mark>し、人間相互の関係を支配する崇高な理想を深く自覚<mark class="d-trs">し</mark>、平和を愛する諸国民の公正と信義に信頼して、われらの安全と生存を保持<mark class="d-trs">するこ</mark>と<mark class="d-trs">を</mark>決意した。われらは、国際社会において名誉ある地位を占め<mark class="d-trs">るこ</mark>と<mark class="d-trs">を求め、平和を維持し、地球から専制と隷属、抑圧と偏見を永遠に取り除くよう努める</mark>。われらは、世界<mark class="d-trs">のすべて</mark>の国民が、恐怖と欠乏から<mark class="d-trs">解放さ</mark>れ、平和のうちに<mark class="d-trs">共</mark>存する権利を<mark class="d-trs">平等に</mark>有することを<mark class="d-trs">肯定</mark>する。</p></div>
+        <div class="g-cell trs"><div class="khead">trs → 日本語に戻す</div><div class="g-score"><b class="gt">82%</b><span>意味の一致<br><em>文字の一致 65%</em></span></div><p lang="ja">日本国民は、<span class="eqv" title="元: 恒久の">永続する</span>平和を<span class="eqv" title="元: 念願">希求</span>し、人間相互の関係を支配する崇高な理想を深く自覚<span class="eqv" title="元: するのであつて">し</span>、平和を愛する諸国民の公正と信義に信頼して、われらの安全と生存を保持<span class="eqv" title="元: しようと">することを</span>決意した。われらは、国際社会において名誉ある地位を占め<span class="eqv" title="元: たいと思ふ">ることを求め、</span><ins class="d-trs">平和を維持し、地球から専制と隷属、抑圧と偏見を永遠に取り除くよう努める</ins>。われらは、<span class="eqv" title="元: 全世界">世界のすべて</span>の国民が、恐怖と欠乏から<span class="eqv" title="元: 免か">解放さ</span>れ、平和のうちに<ins class="d-trs">共</ins>存する権利を<span class="eqv" title="元: ">平等に</span>有することを<span class="eqv" title="元: 確認">肯定</span>する。</p></div>
       </div>
       <div class="g-row">
         <div class="g-label">英文から</div>
         <div class="g-cell official"><div class="khead">公式の英文</div><p lang="en">We, the Japanese people, desire peace for all time and are deeply conscious of the high ideals controlling human relationship, and we have determined to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples of the world. We desire to occupy an honored place in an international society striving for the preservation of peace, and the banishment of tyranny and slavery, oppression and intolerance for all time from the earth. We recognize that all peoples of the world have the right to live in peace, free from fear and want.</p></div><div class="g-arrow" aria-hidden="true">→</div>
         <div class="g-cell trs"><div class="khead">trs → 日本語</div><p lang="ja">我々日本国民は、万世の平和を希求し、人間関係を支配する高尚な理想を深く自覚し、平和を愛する諸国民の公正と信義に信頼して、我々の安全と生存を保持することを決意した。我々は、平和の維持と専制と隷従、圧迫と偏狭を地上から永遠に追放しようと努める国際社会において、名誉ある地位を占めることを希求する。我々は、全世界の国民が、恐怖と欠乏から免れ、平和のうちに生存する権利を有することを認める。</p></div><div class="g-arrow" aria-hidden="true">→</div>
-        <div class="g-cell trs"><div class="khead">trs → 英語に戻す</div><div class="g-score"><b class="gt">52%</b><span>公式の英文との一致率</span></div><p lang="en">We, the Japanese people, <mark class="d-trs">desiring</mark> peace for all <mark class="d-trs">generations,</mark> deeply conscious of the <mark class="d-trs">noble</mark> ideals <mark class="d-trs">that govern</mark> human <mark class="d-trs">relations,</mark> and trusting in the justice and faith of the peace-loving peoples, we <mark class="d-trs">have resolved to preserve our security and existence. We seek</mark> to occupy <mark class="d-trs">a position of honor</mark> in <mark class="d-trs">the</mark> international <mark class="d-trs">community, which strives to forever expel</mark> from the earth <mark class="d-trs">the maintenance of peace, tyranny and servitude, oppression and bigotry.</mark> We recognize that <mark class="d-trs">the</mark> peoples of the world have the right to live free from fear and want, <mark class="d-trs">and to exist in peace.</mark></p></div>
+        <div class="g-cell trs"><div class="khead">trs → 英語に戻す</div><div class="g-score"><b class="gt">80%</b><span>意味の一致<br><em>単語の一致 46%</em></span></div><p lang="en">We, the Japanese people, <span class="eqv" title="元: desire">desiring</span> peace for all <span class="eqv" title="元: time and are">generations,</span> deeply conscious of the <span class="eqv" title="元: high ideals controlling human relationship,">noble ideals that govern human relations,</span> <span class="eqv" title="元: and we have determined to preserve our security and existence,">and</span> trusting in the justice and faith of the peace-loving peoples, <span class="eqv" title="元: We desire">we have resolved to preserve our security and existence. We seek</span> to occupy <span class="eqv" title="元: an honored place in an international society">a position of honor in the international community,</span> <ins class="d-trs">which strives to forever expel</ins> from the earth <ins class="d-trs">the maintenance of peace, tyranny and servitude, oppression and bigotry.</ins> We recognize that <span class="eqv" title="元: all">the</span> peoples of the world have the right to live free from fear and want, <span class="eqv" title="元: ">and to exist in peace.</span></p></div>
       </div>
       <div class="g-row cross">
         <div class="g-label">クロスチェック</div>
-        <div class="g-cell x"><div class="khead">和文からの英訳 × 公式の英文</div><div class="g-score"><b class="gt">62%</b><span>単語の一致率</span></div><p lang="en"><del class="d-off">We,</del> the Japanese people, <del class="d-off">desire</del> <ins class="d-trs">desiring lasting</ins> peace <del class="d-off">for all time</del> and <del class="d-off">are</del> deeply conscious of the <del class="d-off">high</del> <ins class="d-trs">noble</ins> ideals <del class="d-off">controlling</del> <ins class="d-trs">that govern relations among</ins> human <del class="d-off">relationship, and we</del> <ins class="d-trs">beings,</ins> have <del class="d-off">determined</del> <ins class="d-trs">resolved</ins> to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples <del class="d-off">of the world.</del> We <del class="d-off">desire</del> <ins class="d-trs">seek</ins> to occupy <del class="d-off">an honored place</del> <ins class="d-trs">a position of honor</ins> in <del class="d-off">an</del> <ins class="d-trs">the</ins> international <del class="d-off">society striving for the preservation of</del> <ins class="d-trs">community, where we strive to maintain</ins> peace, and <ins class="d-trs">to forever rid</ins> the <del class="d-off">banishment</del> <ins class="d-trs">earth</ins> of tyranny and <del class="d-off">slavery,</del> <ins class="d-trs">servitude,</ins> oppression and <del class="d-off">intolerance for all time from the earth.</del> <ins class="d-trs">bigotry.</ins> We <del class="d-off">recognize</del> <ins class="d-trs">affirm</ins> that all peoples of the world have the right <ins class="d-trs">equally,</ins> to <del class="d-off">live</del> <ins class="d-trs">exist</ins> in <ins class="d-trs">a state of</ins> peace, free from fear and <del class="d-off">want.</del> <ins class="d-trs">deprivation.</ins></p></div>
-        <div class="g-cell x"><div class="khead">英文からの和訳 × 公式の和文</div><div class="g-score"><b class="gt">80%</b><span>文字の一致率</span></div><p lang="ja"><ins class="d-trs">我々</ins>日本国民は、<del class="d-off">恒久</del><ins class="d-trs">万世</ins>の平和を<del class="d-off">念願</del><ins class="d-trs">希求</ins>し、人間<del class="d-off">相互の</del>関係を支配する<del class="d-off">崇</del>高<ins class="d-trs">尚</ins>な理想を深く自覚<del class="d-off">するのであつて</del><ins class="d-trs">し</ins>、平和を愛する諸国民の公正と信義に信頼して、<del class="d-off">われら</del><ins class="d-trs">我々</ins>の安全と生存を保持<del class="d-off">しよう</del><ins class="d-trs">するこ</ins>と<ins class="d-trs">を</ins>決意した。<del class="d-off">われら</del><ins class="d-trs">我々</ins>は、平和<del class="d-off">を</del><ins class="d-trs">の</ins>維持<del class="d-off">し、</del><ins class="d-trs">と</ins>専制と隷従、圧迫と偏狭を地上から永遠に<del class="d-off">除去</del><ins class="d-trs">追放</ins>しようと努め<del class="d-off">てゐ</del>る国際社会において、名誉ある地位を占め<del class="d-off">たい</del><ins class="d-trs">るこ</ins>と<del class="d-off">思ふ</del><ins class="d-trs">を希求する</ins>。<del class="d-off">われら</del><ins class="d-trs">我々</ins>は、全世界の国民が、<del class="d-off">ひとしく</del>恐怖と欠乏から免<del class="d-off">か</del>れ、平和のうちに生存する権利を有することを<del class="d-off">確</del>認<del class="d-off">す</del><ins class="d-trs">め</ins>る。</p></div>
-        <div class="g-cell x sum"><div class="khead">まとめ</div>
+        <div class="g-cell x"><div class="khead">和文からの英訳 × 公式の英文</div><div class="g-score"><b class="gt">93%</b><span>意味の一致<br><em>単語の一致 49%</em></span></div><p lang="en"><span class="eqv"><s class="gone">We,</s></span> the Japanese people, <span class="eqv"><s>desire peace for all time and are</s><i>＝</i>desiring lasting peace and</span> deeply conscious of the <span class="eqv"><s>high ideals controlling human relationship, and we have determined</s><i>＝</i>noble ideals that govern relations among human beings, have resolved</span> to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples <del class="d-off">of the world.</del> <span class="eqv"><s>We desire</s><i>＝</i>We seek</span> to occupy <span class="eqv"><s>an honored place in an international society</s><i>＝</i>a position of honor in the international community,</span> <del class="d-off">striving for the preservation of</del> <ins class="d-trs">where we strive to maintain</ins> peace, and <span class="eqv"><s>the banishment</s><i>＝</i>to forever rid the earth</span> of tyranny and <span class="eqv"><s>slavery,</s><i>＝</i>servitude,</span> oppression and <span class="eqv"><s>intolerance for all time from the earth. We recognize</s><i>＝</i>bigotry. We affirm</span> that all peoples of the world have the right <ins class="d-trs">equally,</ins> <span class="eqv"><s>to live in</s><i>＝</i>to exist in a state of</span> peace, free from fear and <span class="eqv"><s>want.</s><i>＝</i>deprivation.</span></p></div>
+        <div class="g-cell x"><div class="khead">英文からの和訳 × 公式の和文</div><div class="g-score"><b class="gt">99%</b><span>意味の一致<br><em>文字の一致 77%</em></span></div><p lang="ja"><span class="eqv">我々</span>日本国民は、<span class="eqv"><s>恒久</s><i>＝</i>万世</span>の平和を<span class="eqv"><s>念願</s><i>＝</i>希求</span>し、人間<span class="eqv"><s class="gone">相互の</s></span>関係を支配する<span class="eqv"><s>崇高</s><i>＝</i>高尚</span>な理想を深く自覚<span class="eqv"><s>するのであつて</s><i>＝</i>し</span>、平和を愛する諸国民の公正と信義に信頼して、<span class="eqv"><s>われら</s><i>＝</i>我々</span>の安全と生存を保持<span class="eqv"><s>しようと</s><i>＝</i>することを</span>決意した。<span class="eqv"><s>われら</s><i>＝</i>我々</span>は、平和<span class="eqv"><s>を維持し、</s><i>＝</i>の維持と</span>専制と隷従、圧迫と偏狭を地上から永遠に<span class="eqv"><s>除去</s><i>＝</i>追放</span>しようと努め<span class="eqv"><s class="gone">てゐ</s></span>る国際社会において、名誉ある地位を占め<span class="eqv"><s>たいと思ふ。われら</s><i>＝</i>ることを希求する。我々</span>は、全世界の国民が、<del class="d-off">ひとしく</del>恐怖と欠乏から免<span class="eqv"><s class="gone">か</s></span>れ、平和のうちに生存する権利を有することを<span class="eqv"><s>確認す</s><i>＝</i>認め</span>る。</p></div>
+        <div class="g-cell x sum"><div class="khead">まとめ（意味の一致）</div>
           <ul class="g-sum">
-            <li><span>和文 → 英語</span><b>62%</b><em>公式の英文と</em></li>
-            <li><span>英文 → 日本語</span><b>80%</b><em>公式の和文と</em></li>
-            <li><span>和文 → 英語 → 日本語</span><b>67%</b><em>元の和文と</em></li>
-            <li><span>英文 → 日本語 → 英語</span><b>52%</b><em>元の英文と</em></li>
+            <li><span>和文 → 英語 ／ 公式の英文と</span><b>93%</b><em>単語の一致 49%</em></li>
+            <li><span>英文 → 日本語 ／ 公式の和文と</span><b>99%</b><em>文字の一致 77%</em></li>
+            <li><span>和文 → 英語 → 日本語 ／ 元の和文と</span><b>82%</b><em>文字の一致 65%</em></li>
+            <li><span>英文 → 日本語 → 英語 ／ 元の英文と</span><b>80%</b><em>単語の一致 46%</em></li>
           </ul>
         </div>
       </div>
-      <div class="legend g-legend"><span><mark class="d-trs">　</mark>trs の訳で変わった・加わった部分</span><span><del class="d-off">取り消し線</del>公式の文にあって trs の訳にない部分</span></div>
+      <div class="legend g-legend"><span><span class="eqv"><s>例</s><i>＝</i>例</span>表現違い（意味は同じ）</span><span><mark class="d-trs">　</mark>意味の違い・付け足し</span><span><del class="d-off">取り消し線</del>元の文にあって訳にない</span></div>
     </div>
-    <p class="note">どれも 0.8B モデル（<code>trs -ff</code>）の出力を手を加えずに載せています。原文と英文は国立国会図書館「<a href="https://www.ndl.go.jp/constitution/etc/j01.html">日本国憲法</a>」「<a href="https://www.ndl.go.jp/constitution/e/etc/c01.html">The Constitution of Japan</a>」（英文は印刷局の英語版にもとづく）から。一致率は、英文は単語、和文は文字の並びを比べ（大文字小文字と句読点は無視）、両方に共通する部分の割合（2×一致数÷両方の数の合計）を出したものです。</p>
+    <p class="note">どれも 0.8B モデル（<code>trs -ff</code>）の出力を手を加えずに載せています。原文と英文は国立国会図書館「<a href="https://www.ndl.go.jp/constitution/etc/j01.html">日本国憲法</a>」「<a href="https://www.ndl.go.jp/constitution/e/etc/c01.html">The Constitution of Japan</a>」（英文は印刷局の英語版にもとづく）から。差分は、英文は単語、和文は文字の並びを比べて出し（大文字小文字と句読点は無視）、食い違った箇所ごとに、言い方が違うだけで意味が同じか（＝）、意味が違うかを LLM（Claude）が判定しました。「意味の一致」は＝も一致に数えた割合、「単語・文字の一致」は字面がそのまま一致した割合で、どちらも両方の文に共通する部分の割合（2×一致数÷両方の数の合計）です。なお「ひとしく」は公式の英文にない語で、和文から訳した trs は equally と訳し、英文から訳した trs は訳していません。</p>
   </div>
 </section>
 
