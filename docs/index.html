@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plamo-trans — 翻訳を、Unixのフィルターに。</title>
+<meta name="description" content="trs は PLaMo 3 Translate を llama.cpp で動かすローカル翻訳コマンド。サーバーなしで、起動から終了まで約0.5秒。">
+<meta property="og:title" content="plamo-trans — 翻訳を、Unixのフィルターに。">
+<meta property="og:description" content="PLaMo 3 Translate をローカルで。サーバーなし、起動から終了まで約0.5秒の翻訳コマンド trs。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ikegam.github.io/plamo-trans/">
+<meta name="theme-color" content="#07070d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='.5' stop-color='%2306b6d4'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2307070d'/%3E%3Cpath d='M14 18v28M50 18v28' stroke='url(%23g)' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M22 32h17m-6-7 7 7-7 7' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070d;--bg2:#0d0d18;--panel:rgba(255,255,255,.04);--panel2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --text:#ecebf5;--mute:#a09fb8;--dim:#6c6b85;
+  --violet:#8b5cf6;--cyan:#06b6d4;--pink:#f472b6;--green:#34d399;
+  --grad:linear-gradient(100deg,#a78bfa 0%,#22d3ee 50%,#f472b6 100%);
+  --sans:"Inter","Noto Sans JP",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,"Noto Sans JP",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+code,pre,kbd{font-family:var(--mono)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+/* aurora */
+.aurora{position:fixed;inset:-20vh -10vw auto;height:110vh;z-index:-1;pointer-events:none;filter:blur(90px);opacity:.55}
+.aurora span{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 22s ease-in-out infinite alternate}
+.aurora .a{width:46vw;height:46vw;left:4vw;top:2vh;background:radial-gradient(circle,#7c3aed 0,transparent 65%)}
+.aurora .b{width:40vw;height:40vw;right:6vw;top:-4vh;background:radial-gradient(circle,#0891b2 0,transparent 65%);animation-delay:-7s}
+.aurora .c{width:34vw;height:34vw;left:38vw;top:26vh;background:radial-gradient(circle,#db2777 0,transparent 65%);opacity:.7;animation-delay:-13s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(4vw,3vh) scale(1.1)}100%{transform:translate(-3vw,5vh) scale(.95)}}
+.grid-bg{position:absolute;inset:0 0 auto;height:900px;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(ellipse 70% 60% at 50% 0%,#000 30%,transparent 75%);opacity:.5}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(7,7,13,.6);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:14px}
+nav .links a{color:var(--mute);text-decoration:none;transition:color .2s}
+nav .links a:hover{color:var(--text)}
+@media (max-width:720px){nav .links a:not(.gh){display:none}}
+.gh{display:inline-flex;align-items:center;gap:6px}
+.gh svg{width:16px;height:16px;fill:currentColor}
+
+/* hero */
+.hero{position:relative;padding:88px 0 40px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);font-size:13px;color:var(--mute)}
+.badge b{padding:2px 8px;border-radius:999px;background:var(--grad);color:#0b0b14;font-weight:700;font-size:11px;letter-spacing:.04em}
+h1{margin:22px auto 0;font-size:clamp(38px,7vw,80px);line-height:1.08;font-weight:900;letter-spacing:-.035em}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.nb{display:inline-block}
+.lede{max-width:660px;margin:24px auto 0;color:var(--mute);font-size:clamp(16px,2.2vw,19px)}
+.lede strong{color:var(--text);font-weight:600}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+.btn.primary{background:var(--grad);color:#0b0b14;box-shadow:0 8px 40px -8px rgba(139,92,246,.7)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 50px -6px rgba(34,211,238,.6)}
+.btn.ghost{border:1px solid var(--line2);background:var(--panel)}
+.btn.ghost:hover{background:var(--panel2)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+
+/* terminal */
+.term-wrap{position:relative;max-width:820px;margin:60px auto 0}
+.term-wrap::before{content:"";position:absolute;inset:-1px;border-radius:17px;background:var(--grad);opacity:.6;filter:blur(24px);z-index:-1}
+.term{border-radius:16px;border:1px solid var(--line2);background:rgba(10,10,20,.92);text-align:left;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.term-bar i{width:12px;height:12px;border-radius:50%;background:#3a3a50}
+.term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:auto;margin-right:auto;font:12px var(--mono);color:var(--dim);transform:translateX(-24px)}
+.term-body{padding:20px 22px 24px;font:14.5px/1.85 var(--mono);min-height:310px}
+@media (max-width:600px){.term-body{font-size:12.5px;padding:16px;min-height:330px}}
+.term-body .ln{white-space:pre-wrap;word-break:break-word}
+.p{color:var(--green)}.c{color:var(--text)}.o{color:#c4b5fd}
+.cur{display:inline-block;width:.6em;height:1.15em;vertical-align:-.2em;background:var(--cyan);animation:blink 1s steps(1) infinite;box-shadow:0 0 12px var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:72px 0 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--line)}
+.stat{background:var(--bg2);padding:26px 22px;text-align:center}
+.stat b{display:block;font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat span{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* sections */
+section{padding:110px 0 0}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:10px 0 0;font-size:clamp(28px,4.4vw,46px);line-height:1.2;font-weight:800;letter-spacing:-.03em}
+.sub{max-width:640px;margin:16px 0 0;color:var(--mute)}
+.center{text-align:center}.center .sub{margin-left:auto;margin-right:auto}
+
+/* cards */
+.cards{display:grid;gap:18px;margin-top:44px}
+.c3{grid-template-columns:repeat(3,1fr)}.c2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:900px){.c3{grid-template-columns:1fr}}
+@media (max-width:760px){.c2{grid-template-columns:1fr}}
+.card{position:relative;padding:26px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));transition:border-color .25s,transform .25s}
+.card:hover{border-color:var(--line2);transform:translateY(-3px)}
+.card h3{margin:16px 0 8px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2)}
+.icon svg{width:22px;height:22px;stroke:url(#ig);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card code{font-size:.9em;color:var(--text);background:var(--panel2);padding:1px 6px;border-radius:6px}
+
+/* pipes */
+.pipe{display:flex;flex-direction:column;gap:12px;margin-top:40px}
+.pipe-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.pipe-row code{font-size:14.5px;overflow-x:auto;white-space:nowrap}
+.pipe-row code .k{color:#c4b5fd;font-weight:500}
+.pipe-row span{color:var(--mute);font-size:14px;text-align:right}
+@media (max-width:760px){.pipe-row{grid-template-columns:1fr;gap:4px}.pipe-row span{text-align:left}}
+
+/* examples */
+.ex{padding:22px 24px}
+.ex .opt{display:flex;align-items:center;gap:8px;font:12.5px var(--mono);color:var(--dim)}
+.chip{padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);background:var(--panel)}
+.ex .in{margin:14px 0 0;color:var(--mute);font-size:15px}
+.ex .arrow{margin:8px 0;height:1px;background:linear-gradient(90deg,rgba(139,92,246,.6),rgba(34,211,238,.4),transparent)}
+.ex .out{margin:0;font-size:18px;font-weight:600}
+.note{margin-top:18px;font-size:13px;color:var(--dim)}
+
+/* kenpo */
+.kenpo{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:rgba(10,10,20,.85)}
+.kp{display:none;grid-template-columns:repeat(3,1fr)}
+.kp.show{display:grid}
+.kcol{padding:24px 24px 28px;border-right:1px solid var(--line)}
+.kcol:last-child{border-right:0}
+.kcol.trs{background:linear-gradient(180deg,rgba(139,92,246,.10),rgba(6,182,212,.04))}
+.khead{margin-bottom:12px;font:600 12px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.kcol p{margin:0;font-size:15px;line-height:1.9;color:var(--mute)}
+.kcol.trs p{color:var(--text)}
+.note a{color:var(--mute)}
+.kscore{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding:18px 24px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.kscore b{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-right:12px;vertical-align:-4px}
+.kscore span{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.legend mark{display:inline-block;width:22px;margin-right:6px}
+mark{color:inherit;border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.d-off{background:rgba(34,211,238,.18);box-shadow:inset 0 -2px 0 rgba(34,211,238,.7)}
+mark.d-trs{background:rgba(244,114,182,.2);box-shadow:inset 0 -2px 0 rgba(244,114,182,.75)}
+br.sp{display:none}
+@media (max-width:900px){.kp.show{display:block}.kcol{border-right:0;border-bottom:1px solid var(--line)}br.sp{display:inline}}
+
+.grid3{margin-top:44px;display:flex;flex-direction:column;gap:18px}
+.g-row{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr) 30px minmax(0,1fr);align-items:stretch;padding:18px;border:1px solid var(--line2);border-radius:18px;background:rgba(10,10,20,.85)}
+.g-row.cross{background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(6,182,212,.06) 60%,rgba(244,114,182,.08));grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g-label{grid-column:1/-1;margin:0 4px 12px;font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;justify-self:start}
+.g-cell{padding:18px 18px 20px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.g-cell.trs{background:linear-gradient(180deg,rgba(139,92,246,.10),rgba(6,182,212,.03))}
+.g-cell.x{background:rgba(7,7,13,.6)}
+.g-cell p{margin:0;font-size:14.5px;line-height:1.9;color:var(--text)}
+.g-cell.official p{color:var(--mute)}
+.g-arrow{display:grid;place-items:center;font-size:20px;color:var(--cyan);text-shadow:0 0 12px rgba(34,211,238,.8)}
+.g-score{display:flex;align-items:baseline;gap:8px;margin:-2px 0 10px}
+.g-score b{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.g-score span{font-size:12.5px;color:var(--mute)}
+.g-sum{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.g-sum li{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline}
+.g-sum span{font-size:14px}
+.g-sum b{font-size:24px;font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.g-sum em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--dim)}
+.g-legend{justify-content:flex-end;padding:0 4px;color:var(--mute)}
+del.d-off{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(34,211,238,.9);text-decoration-thickness:2px}
+ins.d-trs{text-decoration:none;color:inherit;border-radius:4px;padding:1px 3px;background:rgba(244,114,182,.2);box-shadow:inset 0 -2px 0 rgba(244,114,182,.75);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.legend del{margin-right:6px}
+.legend .eqv{margin-right:6px}
+.eqv{border-radius:4px;padding:1px 3px;background:rgba(52,211,153,.13);box-shadow:inset 0 -2px 0 rgba(52,211,153,.6);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.eqv s{color:var(--dim);text-decoration:none;font-size:.88em}
+.eqv s.gone{text-decoration:line-through;text-decoration-color:rgba(52,211,153,.8)}
+.eqv i{font-style:normal;color:var(--green);margin:0 3px;font-weight:700}
+.g-score span em{font-style:normal;color:var(--dim);font-size:11.5px}
+.g-score span{line-height:1.35}
+
+@media (max-width:900px){
+  .g-row,.g-row.cross{grid-template-columns:1fr;gap:0}
+  .g-row.cross{gap:12px}
+  .g-arrow{transform:rotate(90deg);height:34px}
+}
+
+/* speed */
+.speed{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;margin-top:44px}
+@media (max-width:900px){.speed{grid-template-columns:1fr;gap:36px}}
+.bars{display:flex;flex-direction:column;gap:18px}
+.bar-h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:8px}
+.bar-h b{font-weight:600}.bar-h b code{font-size:12.5px;color:var(--dim);margin-left:6px}
+.bar-h span{font:500 14px var(--mono);color:var(--text)}
+.track{height:12px;border-radius:999px;background:var(--panel2);overflow:hidden}
+.fill{height:100%;width:var(--w);border-radius:999px;background:var(--grad);box-shadow:0 0 18px rgba(139,92,246,.6);transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.on .fill{transform:none}
+.why{padding:30px;border-radius:18px;border:1px solid var(--line);background:var(--panel)}
+.why h3{margin:0 0 10px;font-size:20px}
+.why p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.why ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.why li{display:flex;gap:10px;font-size:14.5px}
+.why li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--grad);box-shadow:0 0 10px var(--cyan)}
+.why li b{font-family:var(--mono);font-weight:500;color:#c4b5fd}
+
+/* install */
+.install{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:rgba(10,10,20,.85)}
+.tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);overflow-x:auto}
+.tab{flex:none;border:0;padding:8px 16px;border-radius:10px;background:transparent;color:var(--mute);font:500 14px var(--sans);cursor:pointer;transition:background .2s,color .2s}
+.tab[aria-selected="true"]{background:var(--panel2);color:var(--text)}
+.panel{position:relative;display:none}
+.panel.show{display:block}
+.panel pre{margin:0;padding:22px 24px;overflow-x:auto;font-size:14px;line-height:1.9}
+.panel pre .cm{color:var(--dim)}
+.copy{position:absolute;top:12px;right:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--mute);border-radius:8px;padding:4px 10px;font:12px var(--sans);cursor:pointer}
+.copy:hover{color:var(--text)}
+.license{display:flex;gap:16px;margin-top:22px;padding:20px 22px;border-radius:14px;border:1px solid rgba(244,114,182,.35);background:rgba(244,114,182,.06);font-size:14.5px;color:var(--mute)}
+.license svg{flex:none;width:22px;height:22px;stroke:var(--pink);fill:none;stroke-width:2;margin-top:2px}
+.license b{color:var(--text)}
+.license a{color:#f9a8d4}
+
+/* final */
+.final{margin:120px 0 0;padding:64px 28px;text-align:center;border-radius:24px;border:1px solid var(--line2);position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 20% 0%,rgba(139,92,246,.35),transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(6,182,212,.3),transparent 60%),var(--bg2)}
+.final h2{margin:0}
+.final pre{display:inline-block;margin:26px 0 0;padding:14px 22px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.4);font-size:15px;text-align:left;max-width:100%;overflow-x:auto}
+
+footer{margin-top:90px;padding:36px 0 48px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:var(--mute)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s}
+.reveal.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}.fill{transform:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs></svg>
+<div class="aurora" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="plamo-trans トップへ">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#13131f"/><path d="M14 18v28M50 18v28" stroke="url(#ig)" stroke-width="5" stroke-linecap="round"/><path d="M22 32h17m-6-7 7 7-7 7" fill="none" stroke="url(#ig)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      plamo-trans
+    </a>
+    <div class="links">
+      <a href="#features">特長</a>
+      <a href="#examples">訳の例</a>
+      <a href="#kenpo">憲法前文</a>
+      <a href="#speed">速さ</a>
+      <a href="#install">導入</a>
+      <a class="gh" href="https://github.com/ikegam/plamo-trans"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div class="wrap">
+    <div class="badge"><b>LOCAL</b>PLaMo 3 Translate × llama.cpp</div>
+    <h1>翻訳を、<br><span class="gt nb">Unixのフィルターに。</span></h1>
+    <p class="lede"><code>trs</code> は PLaMo 3 Translate を手元のマシンで動かす翻訳コマンド。<strong>サーバーは常駐しません。</strong>起動して、訳して、終わる。0.8B モデルなら<strong>その全部で約0.5秒</strong>です。</p>
+    <div class="cta">
+      <a class="btn primary" href="#install">いますぐ導入する →</a>
+      <a class="btn ghost" href="https://github.com/ikegam/plamo-trans"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .2a8 8 0 00-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 008 .2z"/></svg>GitHub で見る</a>
+    </div>
+
+    <div class="term-wrap">
+      <div class="term" role="img" aria-label="ターミナルで trs が日本語を英語に、英語を丁寧な日本語に、日本語を韓国語と中国語に訳している様子">
+        <div class="term-bar"><i></i><i></i><i></i><span>~ — zsh</span></div>
+        <div class="term-body" id="term" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="stats reveal">
+      <div class="stat"><b class="gt">0.5s</b><span>起動→翻訳→終了<br>（0.8B モデル）</span></div>
+      <div class="stat"><b class="gt">0</b><span>常駐するプロセス<br>使わないときは何も動かない</span></div>
+      <div class="stat"><b class="gt">4</b><span>モデルサイズ<br>0.8B / 2B / 8B / 31B</span></div>
+      <div class="stat"><b class="gt">1</b><span>実行ファイル<br>llama.cpp を静的リンク</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="pipes">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Pipe it</div>
+      <h2>パイプにつなぐだけ。</h2>
+      <p class="sub">テキストは引数か標準入力から。訳は標準出力へ、それ以外は何も出しません。いつものコマンドの間に、翻訳をひとつ挟むだけです。</p>
+    </div>
+    <div class="pipe reveal">
+      <div class="pipe-row"><code>wl-paste | <span class="k">trs</span> | wl-copy</code><span>クリップボードの文章を訳す</span></div>
+      <div class="pipe-row"><code>git log -1 --format=%B | <span class="k">trs -t ja</span></code><span>コミットメッセージを日本語で読む</span></div>
+      <div class="pipe-row"><code><span class="k">trs -ff</span> &lt; notes.txt | less</code><span>ファイルを訳しながらページャーで読む</span></div>
+      <div class="pipe-row"><code><span class="k">trs</span></code><span>端末で1行打って Enter、その場で訳す</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Design</div>
+      <h2>3つの約束。</h2>
+      <p class="sub">Unix のパイプラインの中のフィルターとして使えるよう、この3つを守って作りました。</p>
+    </div>
+    <div class="cards c3">
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></svg></div>
+        <h3>テキストを入れたら、テキストが出る</h3>
+        <p>標準出力には訳だけ。ログは <code>-v</code> のときだけ、エラーは標準エラーへ、結果は終了コードで。訳はストリーミングで出るので、次のコマンドはすぐ読み始められます。</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <h3>速い</h3>
+        <p>サーバーがないぶん、毎回の起動を速くしました。トークナイザーの準備、CUDA の起動、重みの読み込み、終了の後片付けまで、起動から終了までの時間を全部削っています。</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></div>
+        <h3>すぐ止まる</h3>
+        <p>Ctrl-C ですぐシェルに戻ります。<code>| head</code> やページャーが閉じれば次のトークンで生成を止め、終了コード 141 を返します。GPU を握るワーカーも一緒に終わります。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Examples</div>
+      <h2>訳す向きは自動で。</h2>
+      <p class="sub">かなを含む入力は英語へ、それ以外は日本語へ訳します。ほかの言語は <code>-t</code> で。敬体・常体・やさしい日本語も選べます。</p>
+    </div>
+    <div class="cards c2">
+      <div class="card ex reveal"><div class="opt"><span class="chip">ja → en</span>trs</div><p class="in">吾輩は猫である。名前はまだ無い。</p><div class="arrow"></div><p class="out">I am a cat. I have no name yet.</p></div>
+      <div class="card ex reveal"><div class="opt"><span class="chip">en → ja</span>trs</div><p class="in">Fix race condition in the GPU teardown path</p><div class="arrow"></div><p class="out">GPUティアダウンパスのレースコンディションを修正</p></div>
+      <div class="card ex reveal"><div class="opt"><span class="chip">en → ja（敬体）</span>trs -p</div><p class="in">Please let me know if you have any questions.</p><div class="arrow"></div><p class="out">ご質問があればお知らせください。</p></div>
+      <div class="card ex reveal"><div class="opt"><span class="chip">en → ja（常体）</span>trs -P</div><p class="in">Please let me know if you have any questions.</p><div class="arrow"></div><p class="out">何か質問があれば教えてください。</p></div>
+      <div class="card ex reveal"><div class="opt"><span class="chip">en → やさしい日本語</span>trs -e</div><p class="in">The meeting has been postponed until further notice.</p><div class="arrow"></div><p class="out">会議は、次のお知らせがあるまで延期になりました。</p></div>
+      <div class="card ex reveal"><div class="opt"><span class="chip">ja → ko / zh-hans</span>trs -t ko</div><p class="in">今日はいい天気ですね</p><div class="arrow"></div><p class="out">오늘은 날씨가 좋네요<br>今天天气很好呢</p></div>
+    </div>
+    <p class="note">どれも 0.8B モデル（<code>-ff</code>）で実際に訳した結果です。8B（既定）や 31B（<code>-d</code>）なら、さらに精度が上がります。</p>
+  </div>
+</section>
+
+<section id="kenpo">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Case study</div>
+      <h2>日本国憲法の前文で、<br class="sp">行って戻って確かめる。</h2>
+      <p class="sub">日本国憲法には、日本語の原文と政府が出した英文の、2つの公式な文があります。前文の第2段を、和文からは英語へ、英文からは日本語へ trs で訳し、さらにもう一度訳して元の言語に戻しました。最後の段で、trs の訳を公式の文と突き合わせます。言い方が違うだけで意味が同じところは「＝」として、意味の違いと分けました。</p>
+    </div>
+    <div class="grid3 reveal">
+      <div class="g-row">
+        <div class="g-label">和文から</div>
+        <div class="g-cell official"><div class="khead">公式の和文</div><p lang="ja">日本国民は、恒久の平和を念願し、人間相互の関係を支配する崇高な理想を深く自覚するのであつて、平和を愛する諸国民の公正と信義に信頼して、われらの安全と生存を保持しようと決意した。われらは、平和を維持し、専制と隷従、圧迫と偏狭を地上から永遠に除去しようと努めてゐる国際社会において、名誉ある地位を占めたいと思ふ。われらは、全世界の国民が、ひとしく恐怖と欠乏から免かれ、平和のうちに生存する権利を有することを確認する。</p></div><div class="g-arrow" aria-hidden="true">→</div>
+        <div class="g-cell trs"><div class="khead">trs → 英語</div><p lang="en">The Japanese people, desiring lasting peace and deeply conscious of the noble ideals that govern relations among human beings, have resolved to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples. We seek to occupy a position of honor in the international community, where we strive to maintain peace and to forever rid the earth of tyranny and servitude, oppression and bigotry. We affirm that all peoples of the world have the right, equally, to exist in a state of peace, free from fear and deprivation.</p></div><div class="g-arrow" aria-hidden="true">→</div>
+        <div class="g-cell trs"><div class="khead">trs → 日本語に戻す</div><div class="g-score"><b class="gt">82%</b><span>意味の一致<br><em>文字の一致 65%</em></span></div><p lang="ja">日本国民は、<span class="eqv" title="元: 恒久の">永続する</span>平和を<span class="eqv" title="元: 念願">希求</span>し、人間相互の関係を支配する崇高な理想を深く自覚<span class="eqv" title="元: するのであつて">し</span>、平和を愛する諸国民の公正と信義に信頼して、われらの安全と生存を保持<span class="eqv" title="元: しようと">することを</span>決意した。われらは、国際社会において名誉ある地位を占め<span class="eqv" title="元: たいと思ふ">ることを求め、</span><ins class="d-trs">平和を維持し、地球から専制と隷属、抑圧と偏見を永遠に取り除くよう努める</ins>。われらは、<span class="eqv" title="元: 全世界">世界のすべて</span>の国民が、恐怖と欠乏から<span class="eqv" title="元: 免か">解放さ</span>れ、平和のうちに<ins class="d-trs">共</ins>存する権利を<span class="eqv" title="元: ">平等に</span>有することを<span class="eqv" title="元: 確認">肯定</span>する。</p></div>
+      </div>
+      <div class="g-row">
+        <div class="g-label">英文から</div>
+        <div class="g-cell official"><div class="khead">公式の英文</div><p lang="en">We, the Japanese people, desire peace for all time and are deeply conscious of the high ideals controlling human relationship, and we have determined to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples of the world. We desire to occupy an honored place in an international society striving for the preservation of peace, and the banishment of tyranny and slavery, oppression and intolerance for all time from the earth. We recognize that all peoples of the world have the right to live in peace, free from fear and want.</p></div><div class="g-arrow" aria-hidden="true">→</div>
+        <div class="g-cell trs"><div class="khead">trs → 日本語</div><p lang="ja">我々日本国民は、万世の平和を希求し、人間関係を支配する高尚な理想を深く自覚し、平和を愛する諸国民の公正と信義に信頼して、我々の安全と生存を保持することを決意した。我々は、平和の維持と専制と隷従、圧迫と偏狭を地上から永遠に追放しようと努める国際社会において、名誉ある地位を占めることを希求する。我々は、全世界の国民が、恐怖と欠乏から免れ、平和のうちに生存する権利を有することを認める。</p></div><div class="g-arrow" aria-hidden="true">→</div>
+        <div class="g-cell trs"><div class="khead">trs → 英語に戻す</div><div class="g-score"><b class="gt">80%</b><span>意味の一致<br><em>単語の一致 46%</em></span></div><p lang="en">We, the Japanese people, <span class="eqv" title="元: desire">desiring</span> peace for all <span class="eqv" title="元: time and are">generations,</span> deeply conscious of the <span class="eqv" title="元: high ideals controlling human relationship,">noble ideals that govern human relations,</span> <span class="eqv" title="元: and we have determined to preserve our security and existence,">and</span> trusting in the justice and faith of the peace-loving peoples, <span class="eqv" title="元: We desire">we have resolved to preserve our security and existence. We seek</span> to occupy <span class="eqv" title="元: an honored place in an international society">a position of honor in the international community,</span> <ins class="d-trs">which strives to forever expel</ins> from the earth <ins class="d-trs">the maintenance of peace, tyranny and servitude, oppression and bigotry.</ins> We recognize that <span class="eqv" title="元: all">the</span> peoples of the world have the right to live free from fear and want, <span class="eqv" title="元: ">and to exist in peace.</span></p></div>
+      </div>
+      <div class="g-row cross">
+        <div class="g-label">クロスチェック</div>
+        <div class="g-cell x"><div class="khead">和文からの英訳 × 公式の英文</div><div class="g-score"><b class="gt">93%</b><span>意味の一致<br><em>単語の一致 49%</em></span></div><p lang="en"><span class="eqv"><s class="gone">We,</s></span> the Japanese people, <span class="eqv"><s>desire peace for all time and are</s><i>＝</i>desiring lasting peace and</span> deeply conscious of the <span class="eqv"><s>high ideals controlling human relationship, and we have determined</s><i>＝</i>noble ideals that govern relations among human beings, have resolved</span> to preserve our security and existence, trusting in the justice and faith of the peace-loving peoples <del class="d-off">of the world.</del> <span class="eqv"><s>We desire</s><i>＝</i>We seek</span> to occupy <span class="eqv"><s>an honored place in an international society</s><i>＝</i>a position of honor in the international community,</span> <del class="d-off">striving for the preservation of</del> <ins class="d-trs">where we strive to maintain</ins> peace, and <span class="eqv"><s>the banishment</s><i>＝</i>to forever rid the earth</span> of tyranny and <span class="eqv"><s>slavery,</s><i>＝</i>servitude,</span> oppression and <span class="eqv"><s>intolerance for all time from the earth. We recognize</s><i>＝</i>bigotry. We affirm</span> that all peoples of the world have the right <ins class="d-trs">equally,</ins> <span class="eqv"><s>to live in</s><i>＝</i>to exist in a state of</span> peace, free from fear and <span class="eqv"><s>want.</s><i>＝</i>deprivation.</span></p></div>
+        <div class="g-cell x"><div class="khead">英文からの和訳 × 公式の和文</div><div class="g-score"><b class="gt">99%</b><span>意味の一致<br><em>文字の一致 77%</em></span></div><p lang="ja"><span class="eqv">我々</span>日本国民は、<span class="eqv"><s>恒久</s><i>＝</i>万世</span>の平和を<span class="eqv"><s>念願</s><i>＝</i>希求</span>し、人間<span class="eqv"><s class="gone">相互の</s></span>関係を支配する<span class="eqv"><s>崇高</s><i>＝</i>高尚</span>な理想を深く自覚<span class="eqv"><s>するのであつて</s><i>＝</i>し</span>、平和を愛する諸国民の公正と信義に信頼して、<span class="eqv"><s>われら</s><i>＝</i>我々</span>の安全と生存を保持<span class="eqv"><s>しようと</s><i>＝</i>することを</span>決意した。<span class="eqv"><s>われら</s><i>＝</i>我々</span>は、平和<span class="eqv"><s>を維持し、</s><i>＝</i>の維持と</span>専制と隷従、圧迫と偏狭を地上から永遠に<span class="eqv"><s>除去</s><i>＝</i>追放</span>しようと努め<span class="eqv"><s class="gone">てゐ</s></span>る国際社会において、名誉ある地位を占め<span class="eqv"><s>たいと思ふ。われら</s><i>＝</i>ることを希求する。我々</span>は、全世界の国民が、<del class="d-off">ひとしく</del>恐怖と欠乏から免<span class="eqv"><s class="gone">か</s></span>れ、平和のうちに生存する権利を有することを<span class="eqv"><s>確認す</s><i>＝</i>認め</span>る。</p></div>
+        <div class="g-cell x sum"><div class="khead">まとめ（意味の一致）</div>
+          <ul class="g-sum">
+            <li><span>和文 → 英語 ／ 公式の英文と</span><b>93%</b><em>単語の一致 49%</em></li>
+            <li><span>英文 → 日本語 ／ 公式の和文と</span><b>99%</b><em>文字の一致 77%</em></li>
+            <li><span>和文 → 英語 → 日本語 ／ 元の和文と</span><b>82%</b><em>文字の一致 65%</em></li>
+            <li><span>英文 → 日本語 → 英語 ／ 元の英文と</span><b>80%</b><em>単語の一致 46%</em></li>
+          </ul>
+        </div>
+      </div>
+      <div class="legend g-legend"><span><span class="eqv"><s>例</s><i>＝</i>例</span>表現違い（意味は同じ）</span><span><mark class="d-trs">　</mark>意味の違い・付け足し</span><span><del class="d-off">取り消し線</del>元の文にあって訳にない</span></div>
+    </div>
+    <p class="note">どれも 0.8B モデル（<code>trs -ff</code>）の出力を手を加えずに載せています。原文と英文は国立国会図書館「<a href="https://www.ndl.go.jp/constitution/etc/j01.html">日本国憲法</a>」「<a href="https://www.ndl.go.jp/constitution/e/etc/c01.html">The Constitution of Japan</a>」（英文は印刷局の英語版にもとづく）から。差分は、英文は単語、和文は文字の並びを比べて出し（大文字小文字と句読点は無視）、食い違った箇所ごとに、言い方が違うだけで意味が同じか（＝）、意味が違うかを LLM（Claude）が判定しました。「意味の一致」は＝も一致に数えた割合、「単語・文字の一致」は字面がそのまま一致した割合で、どちらも両方の文に共通する部分の割合（2×一致数÷両方の数の合計）です。なお「ひとしく」は公式の英文にない語で、和文から訳した trs は equally と訳し、英文から訳した trs は訳していません。</p>
+  </div>
+</section>
+
+
+<section id="speed">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Speed</div>
+      <h2>起動から終了まで、1文が1秒前後。</h2>
+    </div>
+    <div class="speed">
+      <div class="bars reveal" id="bars">
+        <div><div class="bar-h"><b>0.8B<code>-ff</code></b><span>~0.5 s</span></div><div class="track"><div class="fill" style="--w:10%"></div></div></div>
+        <div><div class="bar-h"><b>2B<code>-f</code></b><span>~0.75 s</span></div><div class="track"><div class="fill" style="--w:15%"></div></div></div>
+        <div><div class="bar-h"><b>8B<code>既定</code></b><span>~1.2 s · 45 tok/s</span></div><div class="track"><div class="fill" style="--w:24%"></div></div></div>
+        <div><div class="bar-h"><b>31B<code>-d</code></b><span>4–5 s · 12.5 tok/s</span></div><div class="track"><div class="fill" style="--w:90%"></div></div></div>
+        <p class="note" style="margin:4px 0 0">1文を訳したときの、起動から終了までの時間。NVIDIA RTX Spark N1X、Linux arm64、CUDA 13.4、モデルファイルがページキャッシュに載った状態で計測。</p>
+      </div>
+      <div class="why reveal">
+        <h3>なぜサーバーを使わないのか</h3>
+        <p>常駐サーバーは温まっていれば速いけれど、メモリと VRAM を一日中占有し、起動・監視・再起動の手間もかかります。plamo-trans は代わりに、起動そのものを速くしました。</p>
+        <ul>
+          <li><span>PLaMo のトークナイザーの表作りを<b>0.76 s → 0.2 s</b>に</span></li>
+          <li><span>CUDA の起動（約0.2 s）を、語彙の読み込みと<b>並行</b>に</span></li>
+          <li><span>重みを最大64 MiB ずつ、<b>複数スレッド</b>で読む</span></li>
+          <li><span>終了時に GPU の後片付けを<b>待たない</b></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Install</div>
+      <h2>30秒で、手元に翻訳を。</h2>
+      <p class="sub">ビルド済みバイナリは Linux（x86_64 / arm64）と macOS（Apple Silicon）向け。中身は <code>trs</code> という実行ファイル1つです。</p>
+    </div>
+    <div class="install reveal">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-p="brew">Homebrew</button>
+        <button class="tab" role="tab" aria-selected="false" data-p="aur">Arch Linux</button>
+        <button class="tab" role="tab" aria-selected="false" data-p="bin">バイナリ</button>
+        <button class="tab" role="tab" aria-selected="false" data-p="src">ソースから（CUDA / Vulkan）</button>
+      </div>
+      <div class="panel show" id="p-brew"><button class="copy">コピー</button><pre>brew install ikegam/tap/plamo-trans
+trs --download 0.8b      <span class="cm"># 0.6 GB。先に PLaMo Community License を読んでください</span>
+trs -ff 吾輩は猫である。</pre></div>
+      <div class="panel" id="p-aur"><button class="copy">コピー</button><pre>yay -S plamo-trans
+trs --download 0.8b      <span class="cm"># 0.6 GB。先に PLaMo Community License を読んでください</span>
+trs -ff 吾輩は猫である。</pre></div>
+      <div class="panel" id="p-bin"><button class="copy">コピー</button><pre><span class="cm"># https://github.com/ikegam/plamo-trans/releases から取ってきて PATH の通った場所へ</span>
+install trs ~/.local/bin/
+trs --download 0.8b
+trs -ff 吾輩は猫である。</pre></div>
+      <div class="panel" id="p-src"><button class="copy">コピー</button><pre>git clone https://github.com/ikegam/plamo-trans && cd plamo-trans
+cargo build --release --features cuda    <span class="cm"># または --features vulkan、CPU だけなら機能指定なし（macOS は Metal）</span>
+install target/release/trs ~/.local/bin/</pre></div>
+    </div>
+    <div class="cards c2" style="margin-top:22px">
+      <div class="card reveal">
+        <h3 style="margin-top:0">モデルは用途で選ぶ</h3>
+        <p><code>trs --download 0.8b</code>（0.6 GB）、<code>2b</code>（1.8 GB）、<code>8b</code>（5.3 GB、既定）、<code>31b</code>（19.5 GB）。使うサイズだけ落とせば OK。中断しても続きから再開し、SHA-256 も確かめます。</p>
+      </div>
+      <div class="card reveal">
+        <h3 style="margin-top:0">文脈と用語集</h3>
+        <p><code>-c</code> で訳さない参考テキストを渡し、<code>-g</code> で「原語<kbd>TAB</kbd>訳語」の用語集を指定できます。入力と出力あわせて 32K トークンまで。</p>
+      </div>
+    </div>
+    <div class="license reveal">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.01"/></svg>
+      <div><b>モデルは同梱していません。</b>重みは Hugging Face から各自ダウンロードします。その前に <a href="https://huggingface.co/pfnet/plamo-3-translate-31b-GGUF">PLaMo Community License</a> を読んでください。個人・非商用の利用は無料、商用利用は売上規模に応じて登録か別途契約が必要です。</div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="final reveal">
+    <h2>翻訳していないときは、<br><span class="gt nb">何も動いていない。</span></h2>
+    <pre>brew install ikegam/tap/plamo-trans</pre>
+    <div class="cta" style="margin-top:26px">
+      <a class="btn primary" href="https://github.com/ikegam/plamo-trans">GitHub でスターする ★</a>
+      <a class="btn ghost" href="https://github.com/ikegam/plamo-trans/releases">リリース一覧</a>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>plamo-trans · BSD-4-Clause · llama.cpp (MIT) を静的リンク<br>Preferred Networks とは関係のない個人のプロジェクトです。PLaMo 3 Translate のモデルは PLaMo Community License で提供されています。</div>
+    <div><a href="https://github.com/ikegam/plamo-trans">GitHub</a> · <a href="https://github.com/ikegam/plamo-trans/blob/master/README_jp.md">README</a> · <a href="https://huggingface.co/pfnet/plamo-3-translate-31b">PLaMo 3 Translate</a> · <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // terminal: every output below is what trs printed with the 0.8B model
+  const demos = [
+    { cmd: 'trs 吾輩は猫である。名前はまだ無い。', out: 'I am a cat. I have no name yet.' },
+    { cmd: 'echo "Please let me know if you have any questions." | trs -p', out: 'ご質問があればお知らせください。' },
+    { cmd: 'trs -t ko 今日はいい天気ですね', out: '오늘은 날씨가 좋네요' },
+    { cmd: 'echo "Fix race condition in the GPU teardown path" | trs', out: 'GPUティアダウンパスのレースコンディションを修正' },
+    { cmd: 'trs -t zh-hans 今日はいい天気ですね', out: '今天天气很好呢' },
+  ];
+  const term = document.getElementById('term');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const el = (cls, txt) => { const s = document.createElement('span'); s.className = cls; if (txt) s.textContent = txt; return s; };
+  const cursor = el('cur');
+
+  async function run() {
+    if (reduce) {
+      for (const d of demos.slice(0, 4)) {
+        const a = document.createElement('div'); a.className = 'ln'; a.append(el('p', '$ '), el('c', d.cmd)); term.append(a);
+        const b = document.createElement('div'); b.className = 'ln'; b.append(el('o', d.out)); term.append(b);
+      }
+      return;
+    }
+    let i = 0;
+    for (;;) {
+      if (term.childElementCount > 9) { term.textContent = ''; }
+      const d = demos[i++ % demos.length];
+      const line = document.createElement('div'); line.className = 'ln';
+      const c = el('c'); line.append(el('p', '$ '), c, cursor); term.append(line);
+      for (const ch of d.cmd) { c.textContent += ch; await sleep(18 + Math.random() * 38); }
+      await sleep(320);
+      const out = document.createElement('div'); out.className = 'ln';
+      const o = el('o'); out.append(o, cursor); term.append(out);
+      await sleep(230);
+      // stream in chunks, like tokens
+      const chars = [...d.out];
+      for (let k = 0; k < chars.length;) {
+        const n = 1 + Math.floor(Math.random() * 3);
+        o.textContent += chars.slice(k, k + n).join(''); k += n;
+        await sleep(28 + Math.random() * 30);
+      }
+      out.append(cursor);
+      await sleep(1700);
+    }
+  }
+  run();
+
+  // reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(n => io.observe(n));
+
+  // install tabs
+  document.querySelectorAll('.install .tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.install .tab').forEach(x => x.setAttribute('aria-selected', x === t));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('show', p.id === 'p-' + t.dataset.p));
+  }));
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    const text = [...b.nextElementSibling.childNodes].filter(n => !(n.classList && n.classList.contains('cm'))).map(n => n.textContent).join('').replace(/[ \t]+$/gm, '');
+    try { await navigator.clipboard.writeText(text); b.textContent = 'コピーしました'; } catch { b.textContent = '選択してコピーしてください'; }
+    setTimeout(() => b.textContent = 'コピー', 1600);
+  }));
+})();
+</script>
+</body>
+</html>
